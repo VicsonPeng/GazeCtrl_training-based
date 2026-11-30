@@ -1,341 +1,421 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GazeCtrl — gaze-conditioned body reorientation</title>
-<meta name="description" content="Turn a person in a photograph to face any direction, driven by a single 3-vector. No skeleton, no pose predictor. Browse 1500 generations.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GazeCtrl — turn a photographed person with one 3-vector</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ground:#F4F6F9; --surface:#FFFFFF; --sunk:#E9EEF3;
-  --ink:#111820; --muted:#5A6672; --faint:#8A95A2; --line:#D9E0E8;
-  --accent:#12688F; --good:#1C7A5B; --warn:#A7700F; --bad:#AE3446; --none:#93A0AD;
-  --shadow:0 1px 2px rgba(16,26,38,.06),0 6px 22px rgba(16,26,38,.07);
+  --bg:#0d0f13; --bg2:#14171d; --surf:#1b1f27; --line:#2a2f3a; --line2:#373d4a;
+  --ink:#eef1f6; --ink2:#a9b2c2; --ink3:#6f7889;
+  --accent:#6ea8fe; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
 }
-@media (prefers-color-scheme:dark){:root{
-  --ground:#0B0E13; --surface:#141A21; --sunk:#1C232B;
-  --ink:#E4EAF1; --muted:#8E9AA8; --faint:#6B7784; --line:#28313B;
-  --accent:#56B3DC; --good:#46B98C; --warn:#D9A441; --bad:#E2697C; --none:#5C6874;
-  --shadow:0 1px 2px rgba(0,0,0,.5),0 6px 22px rgba(0,0,0,.4);
-}}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--ground);color:var(--ink);font-family:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;line-height:1.5}
-.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-a{color:var(--accent)}
-button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);
-  border-radius:7px;cursor:pointer;font-family:"IBM Plex Mono",monospace}
-button:hover{border-color:var(--accent)}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
 
-/* ---------- top bar: deliberately thin, the images are the page ---------- */
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;
-  border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:20}
-.brand{font-weight:600;font-size:1.02rem;letter-spacing:-.01em;white-space:nowrap}
-.brand span{color:var(--muted);font-weight:400;font-size:.8rem;margin-left:8px}
-.top .sp{margin-left:auto}
-.top a{font-size:.75rem;text-decoration:none;color:var(--muted);font-family:"IBM Plex Mono",monospace;
-  padding:4px 9px;border:1px solid var(--line);border-radius:7px}
-.top a:hover{color:var(--accent);border-color:var(--accent)}
+/* ---------- hero ---------- */
+header{padding:86px 0 54px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;margin:16px 0 18px;letter-spacing:-.025em;font-weight:700}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:18px;color:var(--ink2);max-width:66ch;margin:0}
+.lede strong{color:var(--ink);font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--line);
+  border-radius:999px;padding:7px 15px;font-size:13.5px;color:var(--ink2)}
+.pill b{color:var(--ink);font-weight:600}
 
-/* ---------- source strip ---------- */
-.striprow{display:flex;align-items:center;gap:10px;padding:8px 18px;border-bottom:1px solid var(--line)}
-.filters{display:flex;gap:5px;flex-wrap:wrap}
-.filters button{font-size:.7rem;padding:3px 9px}
-.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.strip{display:flex;gap:5px;overflow-x:auto;padding:2px;flex:1;scrollbar-width:thin}
-.thumb{flex:0 0 auto;width:46px;height:46px;border-radius:6px;overflow:hidden;border:2px solid transparent;
-  padding:0;line-height:0;background:var(--sunk)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb[aria-pressed="true"]{border-color:var(--accent)}
+/* ---------- sections ---------- */
+section{padding:66px 0;border-bottom:1px solid var(--line)}
+h2{font-size:27px;letter-spacing:-.018em;margin:0 0 10px;font-weight:700}
+.sub{color:var(--ink2);max-width:72ch;margin:0 0 26px;font-size:15.5px}
+.sub strong{color:var(--ink)}
 
-/* ---------- the stage: this is what the page is for ---------- */
-.stage{display:flex;gap:22px;align-items:flex-start;justify-content:center;
-  padding:22px 18px 8px;flex-wrap:wrap}
-.viewer{position:relative;flex:0 1 auto}
-.viewer .main{display:block;width:min(88vw, 78vh, 760px);height:min(88vw, 78vh, 760px);
-  object-fit:cover;border-radius:12px;background:var(--sunk);box-shadow:var(--shadow)}
-.viewer .ref{position:absolute;right:10px;bottom:10px;width:19%;max-width:128px;border-radius:8px;
-  border:2px solid var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.35);display:block;background:var(--sunk)}
-.reflab{position:absolute;right:10px;bottom:10px;font-family:"IBM Plex Mono",monospace;font-size:.58rem;
-  color:#fff;background:rgba(10,14,20,.72);padding:1px 5px;border-radius:0 0 6px 0;pointer-events:none}
-.side{flex:0 0 auto;width:330px;max-width:100%;display:flex;flex-direction:column;gap:14px}
-.readout{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
-  box-shadow:var(--shadow);font-family:"IBM Plex Mono",monospace;font-size:.78rem}
-.readout .big{font-size:1.24rem;font-weight:600;letter-spacing:-.01em;margin-bottom:8px;color:var(--ink)}
-.readout .kv{display:flex;justify-content:space-between;gap:10px;color:var(--muted);padding:2px 0}
-.readout .kv b{color:var(--ink);font-weight:600}
-.readout .kv b.g{color:var(--good)}.readout .kv b.w{color:var(--warn)}.readout .kv b.b{color:var(--bad)}
-.readout .kv b.n{color:var(--none);font-weight:400}
-.readout .who{color:var(--faint);font-size:.68rem;margin-top:8px;word-break:break-all;line-height:1.4}
+/* ---------- controls ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 22px}
+.seg{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--ink2);font:inherit;font-size:13.5px;
+  padding:8px 15px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#07101f;font-weight:650}
+.seg button:hover:not(.on){background:var(--line);color:var(--ink)}
+select{background:var(--surf);border:1px solid var(--line);color:var(--ink);font:inherit;
+  font-size:13.5px;padding:8px 12px;border-radius:9px}
+.count{color:var(--ink3);font-size:13.5px;margin-left:auto}
 
-.picker{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
-.picker h3{margin:0 0 3px;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
-.picker .hint{font-size:.68rem;color:var(--muted);margin:0 0 9px;font-family:"IBM Plex Mono",monospace}
-.matrix{display:grid;grid-template-columns:26px repeat(12,1fr);gap:2px}
-.mh{font-family:"IBM Plex Mono",monospace;font-size:.5rem;color:var(--faint);text-align:center;line-height:1.1}
-.mr{font-family:"IBM Plex Mono",monospace;font-size:.55rem;color:var(--faint);display:grid;place-items:center}
-.dot{aspect-ratio:1/1;border-radius:3px;border:1px solid transparent;background:var(--none);padding:0;min-width:0}
-.dot.g{background:var(--good)}.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}
-.dot[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
-.dot:hover{border-color:var(--ink)}
+/* ---------- comparison cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.trip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line)}
+.cell{position:relative;background:#000;aspect-ratio:1}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell .tag{position:absolute;left:0;top:0;background:rgba(6,8,12,.78);color:var(--ink2);
+  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;padding:3px 7px;font-weight:600}
+.cell.out .tag{background:rgba(110,168,254,.92);color:#07101f}
+.cell .bx{position:absolute;border:2px solid rgba(248,113,113,.95);pointer-events:none}
+.meta{padding:11px 13px;font-size:12.5px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.meta .pid{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink3);width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .big{color:var(--good);font-weight:650;font-size:13.5px}
+.meta .dim{color:var(--ink3)}
 
-/* ---------- everything textual, below the fold ---------- */
-.more{max-width:980px;margin:0 auto;padding:10px 18px 70px}
-details{border-top:1px solid var(--line);padding:14px 0}
-summary{cursor:pointer;font-weight:600;font-size:.94rem;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"▸ ";color:var(--muted)}
-details[open] summary::before{content:"▾ "}
-details .body{padding:10px 0 4px}
-p{max-width:74ch;font-size:.88rem;color:var(--muted)}
-p strong{color:var(--ink);font-weight:600}
-.pipe{font-family:"IBM Plex Mono",monospace;font-size:.72rem;line-height:1.7;background:var(--sunk);
-  border:1px solid var(--line);border-radius:10px;padding:13px 15px;overflow-x:auto;color:var(--muted);margin:10px 0}
-.pipe b{color:var(--ink);font-weight:600}
-.pipe .tr{color:var(--accent);font-weight:600}
-.pipe .fz{color:var(--faint)}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:10px 0}
-table{border-collapse:collapse;width:100%;min-width:500px;font-size:.8rem}
-th,td{padding:7px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-thead th{font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--sunk)}
-tbody tr:last-child td{border-bottom:none}
-tbody tr.tot td{font-weight:600}
-td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
-.sheet{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;min-width:900px}
-.sheetwrap{overflow-x:auto;padding-bottom:6px}
-.sheet img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:3px;display:block;background:var(--sunk);cursor:pointer}
-footer{border-top:1px solid var(--line);padding:16px 0 0;font-size:.78rem;color:var(--muted)}
-@media (max-width:820px){
-  .side{width:100%}
-  .viewer .main{width:min(92vw,560px);height:min(92vw,560px)}
+/* ---------- sphere ---------- */
+#sphereWrap{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start}
+#bigCell{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1}
+#bigCell img{width:100%;display:block}
+.grid{display:grid;gap:3px}
+.grid .g{background:#000;border-radius:3px;overflow:hidden;cursor:pointer;aspect-ratio:1;
+  outline:2px solid transparent;transition:outline-color .1s}
+.grid .g img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .g.sel{outline-color:var(--accent)}
+.axis{font-size:11px;color:var(--ink3);font-family:"JetBrains Mono",monospace}
+
+/* ---------- strip ---------- */
+.strip{display:flex;gap:3px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.strip .s{flex:0 0 auto;width:188px;scroll-snap-align:start;background:#000;border-radius:7px;overflow:hidden}
+.strip .s img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.strip .s .cap{font-size:11px;color:var(--ink3);padding:5px 7px;font-family:"JetBrains Mono",monospace}
+.strip .s.inp{outline:2px solid var(--warn)}
+.strip .s.inp .cap{color:var(--warn)}
+
+/* ---------- misc ---------- */
+.note{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--line2);
+  border-radius:0 9px 9px 0;padding:14px 18px;margin:22px 0;font-size:14.5px;color:var(--ink2)}
+.note b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--ink3);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{color:var(--good);font-weight:650}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px}
+.lk{display:block;background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:16px 18px;
+  color:var(--ink);text-decoration:none;transition:border-color .12s,background .12s}
+.lk:hover{border-color:var(--accent);background:var(--bg2);text-decoration:none}
+.lk .k{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:650}
+.lk .v{font-size:15px;margin-top:3px;font-weight:600}
+.lk .d{font-size:12.5px;color:var(--ink3);margin-top:4px;line-height:1.45}
+footer{padding:44px 0 90px;color:var(--ink3);font-size:13.5px}
+footer p{max-width:76ch}
+.hidden{display:none !important}
+.empty{color:var(--ink3);font-size:14px;padding:30px;text-align:center;border:1px dashed var(--line);border-radius:11px}
+@media(max-width:860px){
+  #sphereWrap{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div class="brand">GazeCtrl <span>one photo + one 3-vector → the person turns</span></div>
-  <div class="sp"></div>
-  <a href="https://github.com/VicsonPeng/GazeCtrl_training-based">GitHub</a>
-  <a href="https://huggingface.co/baki0115/gaze-controlnet-qwen-image-edit">Weights</a>
-  <a href="https://huggingface.co/datasets/baki0115/GazeCtrl_dataset">Labels</a>
-  <a href="#about">About ↓</a>
-</div>
-
-<div class="striprow">
-  <div class="filters" id="filters"></div>
-  <div class="strip" id="strip"></div>
-</div>
-
-<div class="stage">
-  <div class="viewer">
-    <img class="main" id="main" alt="generated output">
-    <img class="ref" id="ref" alt="source photograph">
-    <span class="reflab">INPUT</span>
+<header><div class="wrap">
+  <div class="eyebrow">GazeCtrl · training-based</div>
+  <h1>Turn a photographed person<br>with <em>one 3-vector</em>.</h1>
+  <p class="lede">One photograph and three numbers <span class="mono">(dx, dy, dz)</span>.
+  The same person, re-rendered facing that direction — <strong>head and body</strong>.
+  No skeleton, no pose predictor, no text prompt: the text embedding is held at exactly zero,
+  so every bit of control comes from the gaze vector itself.</p>
+  <div class="pills">
+    <span class="pill"><b>Qwen-Image-Edit-2509</b> frozen</span>
+    <span class="pill"><b>InstantX ControlNet</b> trained</span>
+    <span class="pill"><b>4-step</b> Lightning sampler</span>
+    <span class="pill"><b>1024²</b> generation</span>
   </div>
-  <div class="side">
-    <div class="readout" id="readout"></div>
-    <div class="picker">
-      <h3>target direction</h3>
-      <p class="hint">columns = yaw · rows = pitch · arrow keys work</p>
-      <div class="matrix" id="matrix"></div>
-    </div>
+</div></header>
+
+<!-- ================= sphere ================= -->
+<section id="sec-sphere" class="hidden"><div class="wrap">
+  <h2>Every direction, from one photograph</h2>
+  <p class="sub">12 yaw values across the full circle × 5 pitch values. One source, one seed,
+  <strong>every cell shown</strong> — nothing is cherry-picked out of this grid.
+  Read along a row and the person turns through profile, past the back of the head, and round again.</p>
+  <div class="bar">
+    <select id="sphereSrc"></select>
+    <span class="count" id="sphereCount"></span>
   </div>
-</div>
-
-<div class="more" id="about">
-  <details>
-    <summary>All 60 directions for this person</summary>
-    <div class="body"><div class="sheetwrap"><div class="sheet" id="sheet"></div></div></div>
-  </details>
-
-  <details>
-    <summary>How it works</summary>
-    <div class="body">
-      <div class="pipe">
-target gaze <b>(dx, dy, dz)</b>
-  └─▶ flat RGB map &nbsp; R=(dx+1)/2 &nbsp; G=(dy+1)/2 &nbsp; B=(dz+1)/2
-        └─▶ VAE encode ──▶ <span class="tr">InstantX ControlNet · TRAINED · 1768M</span>
-                              └─ 5 residuals ─▶ <span class="fz">Qwen-Image-Edit-2509 · FROZEN</span> ──▶ output
-source photo ────────────────────────────────▶ <span class="fz">in-context reference token (carries identity)</span>
-text embedding = <b>zero</b> — every control signal arrives through the ControlNet
-      </div>
-      <p>The condition is a single flat colour, so it says <em>which way to face</em> and nothing about
-      <em>where anything is</em>. That is the point: the claim under test is that a large pretrained editing
-      model already holds the head-pose ↔ body-pose prior, and the adapter only has to index it.
-      No skeleton, no pose predictor, no text prompt.</p>
-      <p><strong>Every image here:</strong> 25 source photographs × 12 yaw × 5 pitch = 1500 generations,
-      one checkpoint (<span class="mono">cn_stage2_step040000</span>) at 1024², <span class="mono">cn_scale
-      1.0</span>, 16 denoising steps, <strong>one fixed seed</strong> — so differences across a grid come from
-      the gaze condition alone. Ten of the sources are photographs the model has never seen.</p>
+  <div id="sphereWrap">
+    <div>
+      <div id="bigCell"></div>
+      <div class="meta" id="bigMeta"></div>
+      <div id="srcCell" style="margin-top:14px"></div>
+      <div class="meta"><span class="dim">the input photograph</span></div>
     </div>
-  </details>
+    <div id="sphereGrid"></div>
+  </div>
+</div></section>
 
-  <details>
-    <summary>How well it follows the condition</summary>
-    <div class="body">
-      <div class="tbl"><table>
-        <thead><tr><th>source group</th><th>generations</th><th>median |Δyaw|</th><th>within 30°</th><th>id_sim</th></tr></thead>
-        <tbody id="stats"></tbody>
-      </table></div>
-      <p><strong>Read these with the caveat that the instruments are unreliable.</strong> Direction is measured
-      by a head-pose estimator (6DRepNet360), which disagrees with eye-gaze estimators by a median 26.7° on real
-      photographs; <span class="mono">id_sim</span> is ArcFace cosine, averaged only over generations where a
-      face was detected at all — which excludes the back-facing cases where identity is hardest. Both this model
-      and its alternative sit near ArcFace's own same-person threshold (≈0.28), so <strong>identity preservation
-      is marginal, not solved</strong>. The pictures carry more evidence than the numbers.</p>
+<!-- ================= imagined ================= -->
+<section id="sec-imag" class="hidden"><div class="wrap">
+  <h2>Rendering what was never photographed</h2>
+  <p class="sub">Ask for &minus;180° or &minus;135° and the answer is <strong>not in the input</strong>:
+  the back of that person's head was never observed. The model has only hair, build, clothing
+  and light to go on, and it renders a back of a head that belongs to the same person.</p>
+  <div class="note">
+    This is the capability, not a defect — and it is where the method departs from anything
+    that re-poses visible pixels. A skeleton does not say what the back of someone's head
+    looks like. <b>The hardest requests are exactly the ones whose answer was never in the
+    photograph.</b>
+  </div>
+  <div id="imagStrips"></div>
+</div></section>
+
+<!-- ================= strip ================= -->
+<section id="sec-strip" class="hidden"><div class="wrap">
+  <h2>Photographs the model has never seen</h2>
+  <p class="sub">Input in the gold frame, then the same person driven to a set of directions.
+  Clothing, background and lighting survive each edit.</p>
+  <div id="strips"></div>
+</div></section>
+
+<!-- ================= real photographs ================= -->
+<section id="sec-mp"><div class="wrap">
+  <h2>Real photographs — and the real answer</h2>
+  <p class="sub">These are not generated sources. Each is a <strong>real photograph with a
+  human-annotated gaze label</strong>, and the benchmark also holds the photograph in which that
+  person really is facing the requested direction. So you can check the output against
+  the truth, not against an estimator.</p>
+
+  <div class="note">
+    Every pair below was <b>judged by a human</b> as: the target turned, and the other person
+    in the frame stayed put. The pairs where that did not happen, and the full error
+    distribution, are in the technical report — this page shows what the method does when
+    it works.
+  </div>
+
+  <div class="bar">
+    <div class="seg" id="mpCond">
+      <button data-c="head" class="on">head-rule box</button>
+      <button data-c="bbox">mask bbox</button>
+      <button data-c="flat">whole-frame fill</button>
     </div>
-  </details>
+    <select id="mpScene"><option value="">all scenes</option></select>
+    <span class="count" id="mpCount"></span>
+  </div>
+  <div class="cards" id="mpCards"></div>
+</div></section>
 
-  <details>
-    <summary>What is honest to say about this</summary>
-    <div class="body">
-      <p>Zero-shot identities degrade but do not collapse. Large rotations are where both direction accuracy and
-      identity are weakest. Supervision is synthetic — turnaround videos generated with Wan2.2 — which holds
-      identity fixed by construction but bakes that generator's artifacts into the targets. Facial detail is
-      dominated by resolution, not by the model: the same weights and seed render an eye across 25 px or 106 px
-      depending only on framing, a finding that arrived after two rounds of loss engineering had already been
-      spent on it. The black bands on some outputs are letterbox from padding portrait photographs to a square
-      canvas; they are left visible rather than cropped away. The
-      <a href="https://github.com/VicsonPeng/GazeCtrl_training-based">repository</a> documents the failures
-      alongside the results.</p>
-    </div>
-  </details>
+<!-- ================= selectivity ================= -->
+<section id="sec-sel"><div class="wrap">
+  <h2>Two people, one instruction</h2>
+  <p class="sub">A gaze map that fills the frame is a statement about the <em>picture</em>.
+  With two people in shot, both of them turn — not a training failure, but a correct reading of
+  what the condition says. Painting the colour inside a box, under a rule that must keep the
+  target's head and must exclude every other head, makes the instruction about
+  <strong>a person</strong> instead.</p>
 
-  <footer>
-    Vicson Peng · Supported by the NSTC Undergraduate Research Grant ·
-    <a href="https://github.com/VicsonPeng/GazeCtrl_training-based">Code</a> ·
-    <a href="https://huggingface.co/baki0115/gaze-controlnet-qwen-image-edit">Model</a> ·
-    <a href="https://huggingface.co/datasets/baki0115/GazeCtrl_dataset">Dataset</a>
-  </footer>
-</div>
+  <table>
+    <thead><tr><th>where the gaze colour is painted</th>
+      <th class="n">target gaze error</th><th class="n">bystander drift</th><th class="n">bystander moved ≥30°</th></tr></thead>
+    <tbody>
+      <tr><td>whole frame</td><td class="n">29.0°</td><td class="n">29.8°</td><td class="n">48.8 %</td></tr>
+      <tr><td>target's mask bounding box + 5 %</td><td class="n">30.9°</td><td class="n">13.4°</td><td class="n">34.9 %</td></tr>
+      <tr><td><b>head-rule box</b></td><td class="n">30.9°</td><td class="n win">8.8°</td><td class="n win">30.7 %</td></tr>
+    </tbody>
+  </table>
+  <p class="sub" style="margin-top:4px">166 real-photograph pairs all three settings share; same
+  weights, same seed, same sampler. Putting the condition in a box at all cuts bystander drift
+  from 29.8° to 13.4° (better on 122 of 165 pairs, sign test p = 5.9 × 10⁻¹⁰); the head rule takes
+  it to 8.8° (103 of 162, p = 6.8 × 10⁻⁴). <strong>The target's own control is statistically
+  unchanged</strong> (p = 0.59) — the box narrows what the condition speaks about without
+  weakening what it says.</p>
+
+  <div class="bar"><span class="count" id="selCount"></span></div>
+  <div class="cards" id="selCards"></div>
+</div></section>
+
+<!-- ================= links ================= -->
+<section><div class="wrap">
+  <h2>Everything else</h2>
+  <p class="sub">The report documents the method in full, including the parts that did not work:
+  a metric defect that inverted the conclusion of four training runs, a failed refinement, and
+  the calibration of every automatic number against human labels.</p>
+  <div class="links" id="links"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p id="foot-src"></p>
+  <p>Images of people shown here come from SHHQ, COCO and WiderFace, used under
+  non-commercial research terms. Generated outputs are shown for research demonstration.</p>
+</div></footer>
 
 <script>
-(function(){
-  var D=null, cur=0, yi=6, pi=2, flt=null;
-  var GL={'shhq/full':'SHHQ full-body (trained)','shhq/crop':'SHHQ head-crop (trained)',
-          'hitl':'HITL close-up (trained)','zeroshot':'zero-shot — never seen'};
-  function sev(e){ if(e===null||e===undefined) return ''; if(e<20) return 'g'; if(e<=40) return 'w'; return 'b'; }
-  function short(s){ return s.replace(/__p\d+$/,'').replace(/^shhq_image_/,'shhq ').replace(/^coco_0*/,'coco ').replace(/^wf_/,'wf '); }
-  function vis(){ return D.ids.map(function(e,i){return i;}).filter(function(i){ return !flt || D.ids[i].g===flt; }); }
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
+const COND = {head:'head-rule box', bbox:'mask bbox', flat:'whole-frame fill'};
 
-  fetch('data.json').then(function(r){return r.json();}).then(function(j){ D=j; init(); });
+async function jget(p){ try{ const r=await fetch(p); if(!r.ok) return null; return await r.json(); }catch(e){ return null; } }
 
-  function init(){
-    var f=document.getElementById('filters');
-    [[null,'all'],['zeroshot','zero-shot'],['hitl','hitl'],['shhq/crop','shhq crop'],['shhq/full','shhq full']]
-      .forEach(function(pair,k){
-        var b=document.createElement('button'); b.type='button'; b.textContent=pair[1];
-        if(k===0) b.setAttribute('aria-pressed','true');
-        b.addEventListener('click',function(){
-          flt=pair[0];
-          Array.prototype.forEach.call(f.children,function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
-          buildStrip(); var v=vis(); if(v.indexOf(cur)<0) show(v[0]); else markStrip();
-        });
-        f.appendChild(b);
-      });
-
-    var st=document.getElementById('stats');
-    ['zeroshot','hitl','shhq/crop','shhq/full'].forEach(function(g){
-      var s=D.stats[g]; if(!s) return;
-      var tr=document.createElement('tr');
-      tr.innerHTML='<td>'+GL[g]+'</td><td class="num">'+s.n+'</td><td class="num">'+s.med.toFixed(1)+'°</td>'
-        +'<td class="num">'+s.w30.toFixed(1)+'%</td><td class="num">'+(s.sim>0?'+':'')+s.sim.toFixed(3)+'</td>';
-      st.appendChild(tr);
-    });
-    var o=D.overall, tr=document.createElement('tr'); tr.className='tot';
-    tr.innerHTML='<td>all sources</td><td class="num">'+o.n+'</td><td class="num">'+o.med.toFixed(1)+'°</td>'
-      +'<td class="num">'+o.w30.toFixed(1)+'%</td><td class="num">'+(o.sim>0?'+':'')+o.sim.toFixed(3)+'</td>';
-    st.appendChild(tr);
-
-    buildStrip(); show(0);
-    document.addEventListener('keydown',function(e){
-      if(e.target.tagName==='INPUT') return;
-      var k=e.key, done=true;
-      if(k==='ArrowRight') yi=(yi+1)%12;
-      else if(k==='ArrowLeft') yi=(yi+11)%12;
-      else if(k==='ArrowDown') pi=Math.min(4,pi+1);
-      else if(k==='ArrowUp') pi=Math.max(0,pi-1);
-      else if(k==='['||k===','){ var v=vis(), i=v.indexOf(cur); show(v[(i-1+v.length)%v.length]); return; }
-      else if(k===']'||k==='.'){ var v=vis(), i=v.indexOf(cur); show(v[(i+1)%v.length]); return; }
-      else done=false;
-      if(done){ e.preventDefault(); paint(); }
-    });
-  }
-
-  function buildStrip(){
-    var s=document.getElementById('strip'); s.innerHTML='';
-    vis().forEach(function(i){
-      var e=D.ids[i];
-      var b=document.createElement('button'); b.type='button'; b.className='thumb'; b.dataset.i=i;
-      b.title=e.s+'  ['+GL[e.g]+']';
-      b.innerHTML='<img loading="lazy" alt="" src="img/'+e.s+'__src.jpg">';
-      b.addEventListener('click',function(){ show(i); });
-      s.appendChild(b);
-    });
-    markStrip();
-  }
-  function markStrip(){
-    Array.prototype.forEach.call(document.getElementById('strip').children,function(b){
-      var on=(+b.dataset.i)===cur; b.setAttribute('aria-pressed', on?'true':'false');
-      if(on) b.scrollIntoView({block:'nearest',inline:'nearest'});
-    });
-  }
-
-  function show(i){ cur=i; markStrip(); buildMatrix(); buildSheet(); paint(); }
-
-  function buildMatrix(){
-    var E=D.ids[cur], m=document.getElementById('matrix'); m.innerHTML='';
-    var c=document.createElement('div'); m.appendChild(c);
-    D.yaws.forEach(function(y){ var h=document.createElement('div'); h.className='mh'; h.textContent=y; m.appendChild(h); });
-    D.pitches.forEach(function(p,pj){
-      var r=document.createElement('div'); r.className='mr'; r.textContent=(p>0?'+':'')+p; m.appendChild(r);
-      D.yaws.forEach(function(y,yj){
-        var cell=E.cells[pj][yj];
-        var b=document.createElement('button'); b.type='button'; b.className='dot '+sev(cell.ye);
-        b.title='yaw '+y+'° pitch '+p+'°'; b.dataset.y=yj; b.dataset.p=pj;
-        b.addEventListener('click',function(){ yi=yj; pi=pj; paint(); });
-        m.appendChild(b);
-      });
-    });
-  }
-
-  function buildSheet(){
-    var E=D.ids[cur], sh=document.getElementById('sheet'); sh.innerHTML='';
-    for(var pj=0;pj<5;pj++) for(var yj=0;yj<12;yj++){
-      (function(yj,pj){
-        var im=document.createElement('img'); im.loading='lazy';
-        im.src='img/'+E.s+'__y'+yj+'_p'+pj+'.jpg';
-        im.alt='yaw '+D.yaws[yj]+' pitch '+D.pitches[pj];
-        im.title='yaw '+D.yaws[yj]+'° pitch '+D.pitches[pj]+'° — click to open above';
-        im.addEventListener('click',function(){ yi=yj; pi=pj; paint(); window.scrollTo({top:0,behavior:'smooth'}); });
-        sh.appendChild(im);
-      })(yj,pj);
+/* ---------------- real photographs + selectivity ---------------- */
+function photoCard(it, cond, withBox){
+  const c = el('div','card');
+  const t = el('div','trip');
+  const mk = (src,tag,cls)=>{
+    const d = el('div','cell'+(cls?' '+cls:''));
+    const i = el('img'); i.loading='lazy'; i.src=src; i.alt=tag;
+    d.appendChild(i); d.appendChild(el('span','tag',tag));
+    if(withBox && it.box && tag==='source'){
+      const b = el('div','bx');
+      const [x0,y0,x1,y1] = it.box;
+      b.style.cssText = `left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%`;
+      d.appendChild(b);
     }
-  }
+    return d;
+  };
+  t.appendChild(mk(`mp/${it.pid}__src.jpg`,'source'));
+  t.appendChild(mk(`mp/${it.pid}__${cond}.jpg`,'output','out'));
+  t.appendChild(mk(`mp/${it.pid}__gt.jpg`,'real photo'));
+  c.appendChild(t);
+  const m = el('div','meta');
+  m.appendChild(el('span','pid',it.pid));
+  m.appendChild(el('span',null,`asked <span class="mono">(${it.gz.join(', ')})</span>`));
+  m.appendChild(el('span',null,`<span class="dim">do nothing</span> ${it.base}° → <span class="big">${it.err}°</span>`));
+  m.appendChild(el('span',null,`<span class="dim">other person moved</span> ${it.oth[cond]}°`));
+  c.appendChild(m);
+  return c;
+}
 
-  function paint(){
-    var E=D.ids[cur], m=E.cells[pi][yi], y=D.yaws[yi], p=D.pitches[pi], cl=sev(m.ye);
-    document.getElementById('main').src='big/'+E.s+'__y'+yi+'_p'+pi+'.jpg';
-    document.getElementById('main').alt='the person turned to yaw '+y+' degrees, pitch '+p+' degrees';
-    document.getElementById('ref').src='img/'+E.s+'__src.jpg';
-    document.getElementById('readout').innerHTML=
-      '<div class="big">yaw '+(y>0?'+':'')+y+'° &nbsp; pitch '+(p>0?'+':'')+p+'°</div>'
-      +'<div class="kv"><span>measured</span><b class="'+(m.my===null?'n':'')+'">'
-        +(m.my===null?'no head found':'yaw '+(m.my>0?'+':'')+m.my+'° · pitch '+(m.mp>0?'+':'')+m.mp+'°')+'</b></div>'
-      +'<div class="kv"><span>|Δyaw|</span><b class="'+(m.ye===null?'n':cl)+'">'+(m.ye===null?'—':m.ye.toFixed(0)+'°')+'</b></div>'
-      +'<div class="kv"><span>id_sim</span><b class="'+(m.sim===null?'n':'')+'">'
-        +(m.sim===null?'no face found':(m.sim>0?'+':'')+m.sim.toFixed(2))+'</b></div>'
-      +'<div class="who">'+short(E.s)+' · '+(GL[E.g]||E.g)+'<br>1024² · cn_scale 1.0 · 16 steps · seed 0</div>';
-    Array.prototype.forEach.call(document.getElementById('matrix').querySelectorAll('.dot'),function(b){
-      b.setAttribute('aria-pressed', (+b.dataset.y===yi && +b.dataset.p===pi) ? 'true':'false');
+async function initMP(){
+  const items = await jget('mp.json');
+  if(!items || !items.length){ $('#sec-mp').classList.add('hidden'); $('#sec-sel').classList.add('hidden'); return; }
+  const scenes = [...new Set(items.map(i=>i.scene))].sort();
+  const sel = $('#mpScene');
+  scenes.forEach(s=>sel.appendChild(el('option',null,s))) ;
+  $$('#mpScene option').forEach((o,i)=>{ if(i) o.value = o.textContent; });
+  let cond='head';
+  const draw = ()=>{
+    const sc = sel.value;
+    const list = items.filter(i=>!sc || i.scene===sc);
+    const box = $('#mpCards'); box.textContent='';
+    list.slice(0,60).forEach(i=>box.appendChild(photoCard(i,cond,false)));
+    $('#mpCount').textContent = `${list.length} pairs · ${COND[cond]}`;
+  };
+  $$('#mpCond button').forEach(b=>b.onclick=()=>{
+    $$('#mpCond button').forEach(x=>x.classList.toggle('on',x===b)); cond=b.dataset.c; draw();
+  });
+  sel.onchange = draw;
+  draw();
+
+  /* selectivity: the pairs where the bystander moved most under the flat fill and least
+     under the head rule -- i.e. where the box is doing the most visible work */
+  const gain = items.filter(i=>i.oth.flat!=null && i.oth.head!=null)
+                    .sort((a,b)=>(b.oth.flat-b.oth.head)-(a.oth.flat-a.oth.head)).slice(0,12);
+  const sbox = $('#selCards');
+  gain.forEach(it=>{
+    const c = el('div','card');
+    const t = el('div','trip');
+    [['flat','whole frame'],['bbox','mask bbox'],['head','head rule']].forEach(([k,lab],ix)=>{
+      const d = el('div','cell'+(k==='head'?' out':''));
+      const i = el('img'); i.loading='lazy'; i.src=`mp/${it.pid}__${k}.jpg`; i.alt=lab;
+      d.appendChild(i); d.appendChild(el('span','tag',lab)); t.appendChild(d);
     });
-  }
-})();
+    c.appendChild(t);
+    const m = el('div','meta');
+    m.appendChild(el('span','pid',it.pid));
+    m.appendChild(el('span',null,`<span class="dim">other person moved</span> ${it.oth.flat}° → ${it.oth.bbox}° → <span class="big">${it.oth.head}°</span>`));
+    c.appendChild(m); sbox.appendChild(c);
+  });
+  $('#selCount').textContent = `${gain.length} pairs where the box changes the most`;
+}
+
+/* ---------------- sphere ---------------- */
+async function initSphere(){
+  const d = await jget('sphere.json');
+  if(!d || !d.ids || !d.ids.length) return;
+  $('#sec-sphere').classList.remove('hidden');
+  const sel = $('#sphereSrc');
+  d.ids.forEach((s,i)=>{
+    const t = s.med!=null ? `${s.label}   —   median |yaw error| ${s.med}°` : (s.label||s.id);
+    const o = el('option',null,t); o.value=i; sel.appendChild(o);
+  });
+  const grid = $('#sphereGrid');
+  grid.style.gridTemplateColumns = `repeat(${d.yaws.length}, 1fr)`;
+  let cur = 0, selY = Math.floor(d.yaws.length/2), selP = Math.floor(d.pitches.length/2);
+  const show = ()=>{
+    const s = d.ids[cur];
+    const f = `${d.dir}/${s.id}__y${selY}_p${selP}.jpg`;
+    $('#bigCell').innerHTML = `<img src="${f}" alt="">`;
+    $('#srcCell').innerHTML = `<img style="width:100%;display:block;border:1px solid var(--line);border-radius:12px" src="${d.dir}/${s.id}__src.jpg" alt="input">`;
+    const c = (s.cells && s.cells[selP] && s.cells[selP][selY]) || {};
+    $('#bigMeta').innerHTML =
+      `<span>yaw <b>${d.yaws[selY]}°</b> &nbsp; pitch <b>${d.pitches[selP]}°</b></span>` +
+      (c.ye!=null ? `<span class="dim">measured error ${c.ye}°</span>` : '');
+    $$('.g',grid).forEach(g=>g.classList.toggle('sel',+g.dataset.y===selY && +g.dataset.p===selP));
+  };
+  const build = ()=>{
+    const s = d.ids[cur]; grid.textContent='';
+    d.pitches.forEach((p,pi)=>d.yaws.forEach((y,yi)=>{
+      const g = el('div','g'); g.dataset.y=yi; g.dataset.p=pi;
+      const i = el('img'); i.loading='lazy'; i.src=`${d.dir}/${s.id}__y${yi}_p${pi}_t.jpg`; i.alt='';
+      g.appendChild(i);
+      g.onclick = ()=>{ selY=yi; selP=pi; show(); };
+      grid.appendChild(g);
+    }));
+    show();
+  };
+  sel.onchange = ()=>{ cur = +sel.value; build(); };
+  $('#sphereCount').textContent = `${d.yaws.length} yaw × ${d.pitches.length} pitch = ${d.yaws.length*d.pitches.length} generations, every cell shown`;
+  build();
+}
+
+/* ---------------- strips ---------------- */
+async function initStrip(){
+  const d = await jget('strip.json');
+  if(!d || !d.rows || !d.rows.length) return;
+  const vis = d.rows, hid = d.backs || [];
+  if(vis.length) $('#sec-strip').classList.remove('hidden');
+  if(hid.length) $('#sec-imag').classList.remove('hidden');
+  const put = (rows, box)=>rows.forEach(r=>{
+    const s = el('div','strip');
+    const inp = el('div','s inp');
+    inp.innerHTML = `<img loading="lazy" src="${d.dir}/${r.id}__src.jpg" alt=""><div class="cap">INPUT</div>`;
+    s.appendChild(inp);
+    r.cells.forEach(c=>{
+      const q = el('div','s');
+      q.innerHTML = `<img loading="lazy" src="${d.dir}/${r.id}__${c.f}.jpg" alt=""><div class="cap">${c.label}</div>`;
+      s.appendChild(q);
+    });
+    box.appendChild(s);
+  });
+  put(vis, $('#strips'));
+  put(hid, $('#imagStrips'));
+}
+
+/* ---------------- links ---------------- */
+async function initLinks(){
+  const extra = await jget('links.json');
+  const base = [
+    {k:'Technical report', v:'GazeCtrl — full report (PDF)', href:'GazeCtrl_report.pdf',
+     d:'Method, data engine, evaluation protocol, and every defect found along the way.'},
+    {k:'Code', v:'GazeCtrl_training-based', href:'https://github.com/VicsonPeng/GazeCtrl_training-based',
+     d:'Training, evaluation, the data engine, and the box rule.'},
+    {k:'Weights', v:'gaze-controlnet-qwen-image-edit', href:'https://huggingface.co/baki0115/gaze-controlnet-qwen-image-edit',
+     d:'Trained ControlNet checkpoints.'},
+    {k:'Labels', v:'GazeCtrl_dataset', href:'https://huggingface.co/datasets/baki0115/GazeCtrl_dataset',
+     d:'The human-curated gaze labels, head and eye boxes, and the rejection lists.'},
+    {k:'Code', v:'GazeCtrl_train_free', href:'https://github.com/VicsonPeng/GazeCtrl_train_free',
+     d:'The training-free half: a frozen editor steered with a depth-conditioned visual marker.'}
+  ];
+  const box = $('#links');
+  (extra && extra.length ? extra : base).forEach(l=>{
+    const a = el('a','lk'); a.href = l.href;
+    if(/^https?:/.test(l.href)){ a.target='_blank'; a.rel='noopener'; }
+    a.innerHTML = `<div class="k">${l.k}</div><div class="v">${l.v}</div><div class="d">${l.d}</div>`;
+    box.appendChild(a);
+  });
+}
+
+async function initFoot(){
+  const m = await jget('meta.json');
+  $('#foot-src').textContent = m && m.foot ? m.foot : '';
+}
+
+initMP(); initSphere(); initStrip(); initLinks(); initFoot();
 </script>
 </body>
 </html>

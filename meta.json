@@ -1,0 +1,1 @@
+{"foot": "Generated with ControlNet checkpoint stage2-50k over a frozen Qwen-Image-Edit-2509, 4-step Lightning LoRA at scale 1.0, cn_scale 1.0, shift 3.0, seed 0, 1024x1024. The real-photograph section is scored against human gaze labels; outputs there come from the post-trained checkpoint cn_step006000 at 768x768 with the head-rule condition box."}
