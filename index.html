@@ -7,186 +7,273 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0d0f13; --bg2:#14171d; --surf:#1b1f27; --line:#2a2f3a; --line2:#373d4a;
-  --ink:#eef1f6; --ink2:#a9b2c2; --ink3:#6f7889;
-  --accent:#6ea8fe; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --bg:#0c0e12; --bg2:#13161c; --surf:#191d25; --line:#272c36; --line2:#363d4b;
+  --ink:#eef1f6; --ink2:#a6afbe; --ink3:#6b7485;
+  --accent:#6ea8fe; --good:#4ade80; --warn:#fbbf24;
+  --nav:62px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font:16px/1.65 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  font:15.5px/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
 
-/* ---------- hero ---------- */
-header{padding:86px 0 54px;border-bottom:1px solid var(--line)}
-.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);font-weight:600}
-h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;margin:16px 0 18px;letter-spacing:-.025em;font-weight:700}
-h1 em{font-style:normal;color:var(--accent)}
-.lede{font-size:18px;color:var(--ink2);max-width:66ch;margin:0}
-.lede strong{color:var(--ink);font-weight:600}
-.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.pill{display:inline-flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--line);
-  border-radius:999px;padding:7px 15px;font-size:13.5px;color:var(--ink2)}
-.pill b{color:var(--ink);font-weight:600}
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:40;background:rgba(12,14,18,.93);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.navin{max-width:1280px;margin:0 auto;padding:0 22px;height:var(--nav);
+  display:flex;align-items:center;gap:22px}
+.brand{font-weight:700;letter-spacing:-.02em;font-size:16.5px;white-space:nowrap}
+.brand span{color:var(--accent)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;color:var(--ink3);font:inherit;font-size:13.5px;font-weight:550;
+  padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:var(--surf)}
+.tabs button.on{color:var(--ink);background:var(--surf);box-shadow:inset 0 0 0 1px var(--line2)}
+.navcta{display:flex;gap:8px;align-items:center}
+.navcta a{font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;white-space:nowrap}
+.navcta a:hover{border-color:var(--accent);color:var(--ink);text-decoration:none}
+.navcta a.pri{background:var(--accent);color:#07101f;border-color:var(--accent);font-weight:650}
 
-/* ---------- sections ---------- */
-section{padding:66px 0;border-bottom:1px solid var(--line)}
-h2{font-size:27px;letter-spacing:-.018em;margin:0 0 10px;font-weight:700}
-.sub{color:var(--ink2);max-width:72ch;margin:0 0 26px;font-size:15.5px}
+/* ---------- panels ---------- */
+.panel{display:none;padding:34px 0 72px}
+.panel.on{display:block}
+h2{font-size:23px;letter-spacing:-.018em;margin:0 0 8px;font-weight:700}
+.sub{color:var(--ink2);max-width:74ch;margin:0 0 20px;font-size:14.8px}
 .sub strong{color:var(--ink)}
+.note{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--line2);
+  border-radius:0 9px 9px 0;padding:12px 16px;margin:16px 0;font-size:14px;color:var(--ink2);max-width:86ch}
+.note b{color:var(--ink)}
+
+/* ---------- overview ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center;margin-bottom:34px}
+h1{font-size:clamp(28px,3.5vw,42px);line-height:1.08;margin:0 0 14px;letter-spacing:-.028em;font-weight:700}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:16.5px;color:var(--ink2);margin:0 0 20px}
+.lede strong{color:var(--ink);font-weight:600}
+.heroart{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.heroart div{background:#000;border-radius:8px;overflow:hidden;aspect-ratio:1}
+.heroart img{width:100%;height:100%;object-fit:cover;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin:0 0 30px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.stat .v{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stat .v.g{color:var(--good)}
+.stat .k{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.35}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:12px}
+.lk{display:block;background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px 16px;color:var(--ink)}
+.lk:hover{border-color:var(--accent);background:var(--bg2);text-decoration:none}
+.lk .k{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:650}
+.lk .v{font-size:14.5px;margin-top:2px;font-weight:600}
+.lk .d{font-size:12.3px;color:var(--ink3);margin-top:3px;line-height:1.42}
 
 /* ---------- controls ---------- */
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 16px}
 .seg{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--ink2);font:inherit;font-size:13.5px;
-  padding:8px 15px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button{background:none;border:0;color:var(--ink2);font:inherit;font-size:13px;
+  padding:7px 13px;cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent);color:#07101f;font-weight:650}
 .seg button:hover:not(.on){background:var(--line);color:var(--ink)}
 select{background:var(--surf);border:1px solid var(--line);color:var(--ink);font:inherit;
-  font-size:13.5px;padding:8px 12px;border-radius:9px}
-.count{color:var(--ink3);font-size:13.5px;margin-left:auto}
-
-/* ---------- comparison cards ---------- */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.trip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line)}
-.cell{position:relative;background:#000;aspect-ratio:1}
-.cell img{width:100%;height:100%;object-fit:cover;display:block}
-.cell .tag{position:absolute;left:0;top:0;background:rgba(6,8,12,.78);color:var(--ink2);
-  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;padding:3px 7px;font-weight:600}
-.cell.out .tag{background:rgba(110,168,254,.92);color:#07101f}
-.cell .bx{position:absolute;border:2px solid rgba(248,113,113,.95);pointer-events:none}
-.meta{padding:11px 13px;font-size:12.5px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
-.meta .pid{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink3);width:100%;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.meta .big{color:var(--good);font-weight:650;font-size:13.5px}
-.meta .dim{color:var(--ink3)}
+  font-size:13px;padding:7px 11px;border-radius:9px;max-width:min(60vw,420px)}
+.count{color:var(--ink3);font-size:13px;margin-left:auto}
 
 /* ---------- sphere ---------- */
-#sphereWrap{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start}
-#bigCell{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1}
-#bigCell img{width:100%;display:block}
+#sphereWrap{display:grid;grid-template-columns:minmax(260px,34%) 1fr;gap:22px;align-items:start}
+.bigbox{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bigbox img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.pairlab{display:flex;gap:10px;font-size:12px;color:var(--ink3);margin:7px 0 0;align-items:baseline}
+.pairlab b{color:var(--ink)}
 .grid{display:grid;gap:3px}
 .grid .g{background:#000;border-radius:3px;overflow:hidden;cursor:pointer;aspect-ratio:1;
   outline:2px solid transparent;transition:outline-color .1s}
 .grid .g img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .g:hover{outline-color:var(--line2)}
 .grid .g.sel{outline-color:var(--accent)}
-.axis{font-size:11px;color:var(--ink3);font-family:"JetBrains Mono",monospace}
+.axrow{display:grid;gap:3px;font:500 10.5px/1 "JetBrains Mono",monospace;color:var(--ink3);margin-bottom:5px}
+.axrow span{text-align:center}
+.sphereflex{display:flex;gap:7px;align-items:flex-start}
+.axcol{display:grid;gap:3px;font:500 10.5px/1 "JetBrains Mono",monospace;color:var(--ink3);padding-top:16px}
+.axcol span{display:flex;align-items:center;justify-content:flex-end}
 
-/* ---------- strip ---------- */
-.strip{display:flex;gap:3px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.strip .s{flex:0 0 auto;width:188px;scroll-snap-align:start;background:#000;border-radius:7px;overflow:hidden}
+/* ---------- strips ---------- */
+.striprow{margin-bottom:16px}
+.striphead{font-size:12px;color:var(--ink3);font-family:"JetBrains Mono",monospace;margin-bottom:5px}
+.strip{display:flex;gap:3px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.strip::-webkit-scrollbar{height:7px}
+.strip::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+.strip .s{flex:0 0 auto;width:150px;scroll-snap-align:start;background:#000;border-radius:7px;overflow:hidden}
 .strip .s img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
-.strip .s .cap{font-size:11px;color:var(--ink3);padding:5px 7px;font-family:"JetBrains Mono",monospace}
+.strip .s .cap{font-size:10.5px;color:var(--ink3);padding:4px 6px;font-family:"JetBrains Mono",monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .s.inp{outline:2px solid var(--warn)}
 .strip .s.inp .cap{color:var(--warn)}
 
-/* ---------- misc ---------- */
-.note{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--line2);
-  border-radius:0 9px 9px 0;padding:14px 18px;margin:22px 0;font-size:14.5px;color:var(--ink2)}
-.note b{color:var(--ink)}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
-th{color:var(--ink3);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+/* ---------- dense gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
+.gal .t{position:relative;background:#000;border-radius:8px;overflow:hidden;cursor:zoom-in;aspect-ratio:1}
+.gal .t img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .18s}
+.gal .t:hover img{transform:scale(1.05)}
+.gal .t .b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(5,7,10,.92));
+  color:var(--ink2);font-size:10.5px;padding:14px 6px 4px;font-family:"JetBrains Mono",monospace}
+.gal .t .b b{color:var(--good)}
+
+/* ---------- lightbox ---------- */
+.lb{position:fixed;inset:0;z-index:60;background:rgba(6,8,11,.93);display:none;
+  align-items:center;justify-content:center;padding:26px}
+.lb.on{display:flex}
+.lbin{max-width:1180px;width:100%}
+.lbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lbgrid figure{margin:0;background:#000;border-radius:10px;overflow:hidden;position:relative}
+.lbgrid img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.lbgrid figcaption{position:absolute;left:0;top:0;background:rgba(6,8,12,.8);color:var(--ink2);
+  font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;font-weight:600}
+.lbgrid figure.o figcaption{background:rgba(110,168,254,.93);color:#07101f}
+.lbmeta{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--ink2);font-size:13px;margin-top:12px;align-items:baseline}
+.lbmeta .pid{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink3);width:100%}
+.lbmeta b{color:var(--good)}
+.lbx{position:absolute;top:16px;right:20px;background:var(--surf);border:1px solid var(--line);
+  color:var(--ink);border-radius:9px;width:36px;height:36px;font-size:19px;cursor:pointer;line-height:1}
+.lbnav{position:absolute;top:50%;transform:translateY(-50%);background:var(--surf);border:1px solid var(--line);
+  color:var(--ink);border-radius:9px;width:38px;height:54px;font-size:19px;cursor:pointer}
+.lbnav.p{left:14px} .lbnav.n{right:14px}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0 6px;max-width:860px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--ink3);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .win{color:var(--good);font-weight:650}
-.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px}
-.lk{display:block;background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:16px 18px;
-  color:var(--ink);text-decoration:none;transition:border-color .12s,background .12s}
-.lk:hover{border-color:var(--accent);background:var(--bg2);text-decoration:none}
-.lk .k{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:650}
-.lk .v{font-size:15px;margin-top:3px;font-weight:600}
-.lk .d{font-size:12.5px;color:var(--ink3);margin-top:4px;line-height:1.45}
-footer{padding:44px 0 90px;color:var(--ink3);font-size:13.5px}
-footer p{max-width:76ch}
+footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--ink3);font-size:12.8px}
+footer p{max-width:94ch;margin:5px 0}
 .hidden{display:none !important}
-.empty{color:var(--ink3);font-size:14px;padding:30px;text-align:center;border:1px dashed var(--line);border-radius:11px}
-@media(max-width:860px){
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;gap:22px}
   #sphereWrap{grid-template-columns:1fr}
-  .cards{grid-template-columns:1fr}
+  .lbgrid{grid-template-columns:1fr}
+  .brand{display:none}
 }
 </style>
 </head>
 <body>
 
-<header><div class="wrap">
-  <div class="eyebrow">GazeCtrl · training-based</div>
-  <h1>Turn a photographed person<br>with <em>one 3-vector</em>.</h1>
-  <p class="lede">One photograph and three numbers <span class="mono">(dx, dy, dz)</span>.
-  The same person, re-rendered facing that direction — <strong>head and body</strong>.
-  No skeleton, no pose predictor, no text prompt: the text embedding is held at exactly zero,
-  so every bit of control comes from the gaze vector itself.</p>
-  <div class="pills">
-    <span class="pill"><b>Qwen-Image-Edit-2509</b> frozen</span>
-    <span class="pill"><b>InstantX ControlNet</b> trained</span>
-    <span class="pill"><b>4-step</b> Lightning sampler</span>
-    <span class="pill"><b>1024²</b> generation</span>
+<nav><div class="navin">
+  <div class="brand">Gaze<span>Ctrl</span></div>
+  <div class="tabs" id="tabs">
+    <button data-p="over" class="on">Overview</button>
+    <button data-p="exp">Explore the sphere</button>
+    <button data-p="dir">Directions</button>
+    <button data-p="back">Never photographed</button>
+    <button data-p="real">Real photographs</button>
+    <button data-p="multi">Two people</button>
   </div>
-</div></header>
+  <div class="navcta">
+    <a class="pri" href="GazeCtrl_report.pdf" id="navPdf">Report</a>
+    <a href="https://github.com/VicsonPeng/GazeCtrl_training-based" target="_blank" rel="noopener">Code</a>
+  </div>
+</div></nav>
 
-<!-- ================= sphere ================= -->
-<section id="sec-sphere" class="hidden"><div class="wrap">
+<main class="wrap">
+
+<!-- ============ OVERVIEW ============ -->
+<div class="panel on" id="p-over">
+  <div class="hero">
+    <div>
+      <h1>Turn a photographed person<br>with <em>one 3-vector</em>.</h1>
+      <p class="lede">One photograph and three numbers <span class="mono">(dx, dy, dz)</span>.
+      The same person, re-rendered facing that direction — <strong>head and body</strong>.
+      No skeleton, no pose predictor, no text prompt: the text embedding is held at exactly
+      zero, so every bit of control comes from the gaze vector itself.</p>
+      <p class="lede" style="font-size:15px">Browse the results in the tabs above — every
+      number on this page is measured, and the report carries the failures too.</p>
+    </div>
+    <div class="heroart" id="heroArt"></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="links" id="links"></div>
+</div>
+
+<!-- ============ SPHERE ============ -->
+<div class="panel" id="p-exp">
   <h2>Every direction, from one photograph</h2>
-  <p class="sub">12 yaw values across the full circle × 5 pitch values. One source, one seed,
-  <strong>every cell shown</strong> — nothing is cherry-picked out of this grid.
-  Read along a row and the person turns through profile, past the back of the head, and round again.</p>
+  <p class="sub">12 yaw values across the full circle × 5 pitch values — 60 generations from a
+  single input, one seed, <strong>every cell shown</strong>. Click any cell. Read along a row
+  and the person turns through profile, past the back of the head, and round again.
+  All <strong>26</strong> inputs are here, none dropped for reading badly.</p>
+  <div class="note">The per-cell number is the measured yaw error: a head detector plus
+  6DRepNet360 run on the output, not a self-report. It is blank where no head could be
+  detected to measure (1330 of 1560 cells carry a number). Error is lowest along the
+  pitch&nbsp;0 row &mdash; median <b>9.6&deg;</b>, <b>87&nbsp;%</b> within 30&deg; &mdash; and
+  the full per-pitch breakdown is in the technical report.</div>
   <div class="bar">
     <select id="sphereSrc"></select>
     <span class="count" id="sphereCount"></span>
   </div>
   <div id="sphereWrap">
     <div>
-      <div id="bigCell"></div>
-      <div class="meta" id="bigMeta"></div>
-      <div id="srcCell" style="margin-top:14px"></div>
-      <div class="meta"><span class="dim">the input photograph</span></div>
+      <div class="bigbox" id="bigCell"></div>
+      <div class="pairlab" id="bigMeta"></div>
+      <div class="bigbox" id="srcCell" style="margin-top:12px"></div>
+      <div class="pairlab"><span>the input photograph</span></div>
     </div>
-    <div id="sphereGrid"></div>
+    <div class="sphereflex">
+      <div class="axcol" id="axCol"></div>
+      <div style="flex:1;min-width:0">
+        <div class="axrow" id="axRow"></div>
+        <div class="grid" id="sphereGrid"></div>
+      </div>
+    </div>
   </div>
-</div></section>
+</div>
 
-<!-- ================= imagined ================= -->
-<section id="sec-imag" class="hidden"><div class="wrap">
-  <h2>Rendering what was never photographed</h2>
-  <p class="sub">Ask for &minus;180° or &minus;135° and the answer is <strong>not in the input</strong>:
-  the back of that person's head was never observed. The model has only hair, build, clothing
-  and light to go on, and it renders a back of a head that belongs to the same person.</p>
-  <div class="note">
-    This is the capability, not a defect — and it is where the method departs from anything
-    that re-poses visible pixels. A skeleton does not say what the back of someone's head
-    looks like. <b>The hardest requests are exactly the ones whose answer was never in the
-    photograph.</b>
+<!-- ============ DIRECTIONS ============ -->
+<div class="panel" id="p-dir">
+  <h2>Six directions, every source</h2>
+  <p class="sub">Input in the gold frame, then the same person driven to six targets.
+  Clothing, background and lighting survive each edit. Scroll a row sideways.</p>
+  <div class="bar">
+    <div class="seg" id="dirTag">
+      <button data-t="" class="on">all</button>
+      <button data-t="zeroshot">outside the project</button>
+      <button data-t="shhq">full body</button>
+      <button data-t="hitl">in the wild</button>
+    </div>
+    <span class="count" id="dirCount"></span>
   </div>
-  <div id="imagStrips"></div>
-</div></section>
-
-<!-- ================= strip ================= -->
-<section id="sec-strip" class="hidden"><div class="wrap">
-  <h2>Photographs the model has never seen</h2>
-  <p class="sub">Input in the gold frame, then the same person driven to a set of directions.
-  Clothing, background and lighting survive each edit.</p>
   <div id="strips"></div>
-</div></section>
+</div>
 
-<!-- ================= real photographs ================= -->
-<section id="sec-mp"><div class="wrap">
+<!-- ============ BACKS ============ -->
+<div class="panel" id="p-back">
+  <h2>Rendering what was never photographed</h2>
+  <p class="sub">Ask for &minus;180° or &minus;135° and the answer is <strong>not in the
+  input</strong>: the back of that person's head was never observed. The model has only hair,
+  build, clothing and light to go on, and renders a back of a head that belongs to the same
+  person.</p>
+  <div class="note">This is the capability, not a defect — and it is where the method departs
+  from anything that re-poses visible pixels. A skeleton does not say what the back of
+  someone's head looks like. <b>The hardest requests are the ones whose answer was never in
+  the photograph.</b></div>
+  <div class="bar"><span class="count" id="backCount"></span></div>
+  <div id="backStrips"></div>
+</div>
+
+<!-- ============ REAL PHOTOGRAPHS ============ -->
+<div class="panel" id="p-real">
   <h2>Real photographs — and the real answer</h2>
-  <p class="sub">These are not generated sources. Each is a <strong>real photograph with a
-  human-annotated gaze label</strong>, and the benchmark also holds the photograph in which that
-  person really is facing the requested direction. So you can check the output against
-  the truth, not against an estimator.</p>
-
-  <div class="note">
-    Every pair below was <b>judged by a human</b> as: the target turned, and the other person
-    in the frame stayed put. The pairs where that did not happen, and the full error
-    distribution, are in the technical report — this page shows what the method does when
-    it works.
-  </div>
-
+  <p class="sub">Not generated sources. Each is a <strong>real photograph with a
+  human-annotated gaze label</strong>, and the benchmark also holds the photograph in which
+  that person really is facing the requested direction. Click any tile to see the input, our
+  output and the truth side by side.</p>
+  <div class="note">Every pair here was <b>judged by a human</b> as: the target turned, and the
+  other person in the frame stayed put. The pairs where that did not happen, and the full error
+  distribution, are in the technical report — this page shows
+  what the method does when it works.</div>
   <div class="bar">
     <div class="seg" id="mpCond">
       <button data-c="head" class="on">head-rule box</button>
@@ -196,226 +283,257 @@ footer p{max-width:76ch}
     <select id="mpScene"><option value="">all scenes</option></select>
     <span class="count" id="mpCount"></span>
   </div>
-  <div class="cards" id="mpCards"></div>
-</div></section>
+  <div class="gal" id="mpGal"></div>
+</div>
 
-<!-- ================= selectivity ================= -->
-<section id="sec-sel"><div class="wrap">
+<!-- ============ MULTI ============ -->
+<div class="panel" id="p-multi">
   <h2>Two people, one instruction</h2>
   <p class="sub">A gaze map that fills the frame is a statement about the <em>picture</em>.
-  With two people in shot, both of them turn — not a training failure, but a correct reading of
-  what the condition says. Painting the colour inside a box, under a rule that must keep the
-  target's head and must exclude every other head, makes the instruction about
+  With two people in shot, both turn — not a training failure, but a correct reading of what
+  the condition says. Painting the colour inside a box, under a rule that must keep the
+  target's head and exclude every other head, makes the instruction about
   <strong>a person</strong> instead.</p>
-
   <table>
-    <thead><tr><th>where the gaze colour is painted</th>
-      <th class="n">target gaze error</th><th class="n">bystander drift</th><th class="n">bystander moved ≥30°</th></tr></thead>
+    <thead><tr><th>where the gaze colour is painted</th><th class="n">target gaze error</th>
+      <th class="n">bystander drift</th><th class="n">bystander moved ≥30°</th></tr></thead>
     <tbody>
       <tr><td>whole frame</td><td class="n">29.0°</td><td class="n">29.8°</td><td class="n">48.8 %</td></tr>
       <tr><td>target's mask bounding box + 5 %</td><td class="n">30.9°</td><td class="n">13.4°</td><td class="n">34.9 %</td></tr>
       <tr><td><b>head-rule box</b></td><td class="n">30.9°</td><td class="n win">8.8°</td><td class="n win">30.7 %</td></tr>
     </tbody>
   </table>
-  <p class="sub" style="margin-top:4px">166 real-photograph pairs all three settings share; same
-  weights, same seed, same sampler. Putting the condition in a box at all cuts bystander drift
-  from 29.8° to 13.4° (better on 122 of 165 pairs, sign test p = 5.9 × 10⁻¹⁰); the head rule takes
-  it to 8.8° (103 of 162, p = 6.8 × 10⁻⁴). <strong>The target's own control is statistically
-  unchanged</strong> (p = 0.59) — the box narrows what the condition speaks about without
-  weakening what it says.</p>
-
+  <p class="sub">166 real-photograph pairs all three settings share; same weights, same seed,
+  same sampler. Putting the condition in a box at all cuts bystander drift from 29.8° to 13.4°
+  (better on 122 of 165 pairs, sign test p = 5.9 × 10⁻¹⁰); the head rule takes it to 8.8°
+  (103 of 162, p = 6.8 × 10⁻⁴). <strong>The target's own control is statistically
+  unchanged</strong> (p = 0.59).</p>
   <div class="bar"><span class="count" id="selCount"></span></div>
-  <div class="cards" id="selCards"></div>
-</div></section>
+  <div class="gal" id="selGal"></div>
+</div>
 
-<!-- ================= links ================= -->
-<section><div class="wrap">
-  <h2>Everything else</h2>
-  <p class="sub">The report documents the method in full, including the parts that did not work:
-  a metric defect that inverted the conclusion of four training runs, a failed refinement, and
-  the calibration of every automatic number against human labels.</p>
-  <div class="links" id="links"></div>
-</div></section>
+</main>
 
 <footer><div class="wrap">
   <p id="foot-src"></p>
-  <p>Images of people shown here come from SHHQ, COCO and WiderFace, used under
-  non-commercial research terms. Generated outputs are shown for research demonstration.</p>
+  <p>Images of people come from SHHQ, COCO and WiderFace, used under non-commercial research
+  terms. Generated outputs are shown for research demonstration.</p>
 </div></footer>
 
+<div class="lb" id="lb">
+  <button class="lbx" id="lbX">×</button>
+  <button class="lbnav p" id="lbP">‹</button>
+  <button class="lbnav n" id="lbN">›</button>
+  <div class="lbin">
+    <div class="lbgrid" id="lbGrid"></div>
+    <div class="lbmeta" id="lbMeta"></div>
+  </div>
+</div>
+
 <script>
-const $ = (s,r=document)=>r.querySelector(s);
-const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
-const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
-const COND = {head:'head-rule box', bbox:'mask bbox', flat:'whole-frame fill'};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
+const jget=async p=>{try{const r=await fetch(p); return r.ok?await r.json():null;}catch(e){return null;}};
+const COND={head:'head-rule box',bbox:'mask bbox',flat:'whole-frame fill'};
 
-async function jget(p){ try{ const r=await fetch(p); if(!r.ok) return null; return await r.json(); }catch(e){ return null; } }
-
-/* ---------------- real photographs + selectivity ---------------- */
-function photoCard(it, cond, withBox){
-  const c = el('div','card');
-  const t = el('div','trip');
-  const mk = (src,tag,cls)=>{
-    const d = el('div','cell'+(cls?' '+cls:''));
-    const i = el('img'); i.loading='lazy'; i.src=src; i.alt=tag;
-    d.appendChild(i); d.appendChild(el('span','tag',tag));
-    if(withBox && it.box && tag==='source'){
-      const b = el('div','bx');
-      const [x0,y0,x1,y1] = it.box;
-      b.style.cssText = `left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%`;
-      d.appendChild(b);
-    }
-    return d;
-  };
-  t.appendChild(mk(`mp/${it.pid}__src.jpg`,'source'));
-  t.appendChild(mk(`mp/${it.pid}__${cond}.jpg`,'output','out'));
-  t.appendChild(mk(`mp/${it.pid}__gt.jpg`,'real photo'));
-  c.appendChild(t);
-  const m = el('div','meta');
-  m.appendChild(el('span','pid',it.pid));
-  m.appendChild(el('span',null,`asked <span class="mono">(${it.gz.join(', ')})</span>`));
-  m.appendChild(el('span',null,`<span class="dim">do nothing</span> ${it.base}° → <span class="big">${it.err}°</span>`));
-  m.appendChild(el('span',null,`<span class="dim">other person moved</span> ${it.oth[cond]}°`));
-  c.appendChild(m);
-  return c;
+/* ---------- tabs, with hash routing so a view can be linked ---------- */
+const PANELS=['over','exp','dir','back','real','multi'];
+function show(p){
+  if(!PANELS.includes(p)) p='over';
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  PANELS.forEach(x=>$('#p-'+x).classList.toggle('on',x===p));
+  window.scrollTo({top:0});
 }
+$$('#tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.p; show(b.dataset.p);});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
+/* ---------- lightbox ---------- */
+let LB=[], LBi=0;
+function lbShow(i){
+  if(!LB.length) return;
+  LBi=(i+LB.length)%LB.length;
+  const it=LB[LBi];
+  $('#lbGrid').innerHTML = it.imgs.map(([src,cap,o])=>
+    `<figure class="${o?'o':''}"><img src="${src}" alt="${cap}"><figcaption>${cap}</figcaption></figure>`).join('');
+  $('#lbMeta').innerHTML = it.meta;
+  $('#lb').classList.add('on');
+}
+$('#lbX').onclick=()=>$('#lb').classList.remove('on');
+$('#lbP').onclick=()=>lbShow(LBi-1);
+$('#lbN').onclick=()=>lbShow(LBi+1);
+$('#lb').onclick=e=>{ if(e.target.id==='lb') $('#lb').classList.remove('on'); };
+addEventListener('keydown',e=>{
+  if(!$('#lb').classList.contains('on')) return;
+  if(e.key==='Escape') $('#lb').classList.remove('on');
+  if(e.key==='ArrowLeft') lbShow(LBi-1);
+  if(e.key==='ArrowRight') lbShow(LBi+1);
+});
+
+/* ---------- real photographs + selectivity ---------- */
+let MP=null;
 async function initMP(){
-  const items = await jget('mp.json');
-  if(!items || !items.length){ $('#sec-mp').classList.add('hidden'); $('#sec-sel').classList.add('hidden'); return; }
-  const scenes = [...new Set(items.map(i=>i.scene))].sort();
-  const sel = $('#mpScene');
-  scenes.forEach(s=>sel.appendChild(el('option',null,s))) ;
-  $$('#mpScene option').forEach((o,i)=>{ if(i) o.value = o.textContent; });
+  MP = await jget('mp.json');
+  if(!MP||!MP.length){ $('#p-real').innerHTML='<p class="sub">no data</p>'; return; }
+  const sel=$('#mpScene');
+  [...new Set(MP.map(i=>i.scene))].sort().forEach(s=>{
+    const o=el('option',null,s); o.value=s; sel.appendChild(o);
+  });
   let cond='head';
-  const draw = ()=>{
-    const sc = sel.value;
-    const list = items.filter(i=>!sc || i.scene===sc);
-    const box = $('#mpCards'); box.textContent='';
-    list.slice(0,60).forEach(i=>box.appendChild(photoCard(i,cond,false)));
-    $('#mpCount').textContent = `${list.length} pairs · ${COND[cond]}`;
+  const draw=()=>{
+    const sc=sel.value, list=MP.filter(i=>!sc||i.scene===sc);
+    const box=$('#mpGal'); box.textContent='';
+    LBsetReal(list,cond);
+    list.forEach((it,ix)=>{
+      const t=el('div','t');
+      t.innerHTML=`<img loading="lazy" src="mp/${it.pid}__${cond}.jpg" alt="">`+
+                  `<div class="b">${it.base}° → <b>${it.err}°</b></div>`;
+      t.onclick=()=>{ LBsetReal(list,cond); lbShow(ix); };
+      box.appendChild(t);
+    });
+    $('#mpCount').textContent=`${list.length} pairs · ${COND[cond]} · click a tile`;
+  };
+  const LBsetReal=(list,c)=>{
+    LB=list.map(it=>({
+      imgs:[[`mp/${it.pid}__src.jpg`,'input',0],[`mp/${it.pid}__${c}.jpg`,'our output',1],
+            [`mp/${it.pid}__gt.jpg`,'the real photograph',0]],
+      meta:`<span class="pid">${it.pid}</span>`+
+           `<span>asked <span class="mono">(${it.gz.join(', ')})</span></span>`+
+           `<span>do nothing ${it.base}° → <b>${it.err}°</b></span>`+
+           `<span>other person moved ${it.oth[c]}°</span>`
+    }));
   };
   $$('#mpCond button').forEach(b=>b.onclick=()=>{
     $$('#mpCond button').forEach(x=>x.classList.toggle('on',x===b)); cond=b.dataset.c; draw();
   });
-  sel.onchange = draw;
-  draw();
+  sel.onchange=draw; draw();
 
-  /* selectivity: the pairs where the bystander moved most under the flat fill and least
-     under the head rule -- i.e. where the box is doing the most visible work */
-  const gain = items.filter(i=>i.oth.flat!=null && i.oth.head!=null)
-                    .sort((a,b)=>(b.oth.flat-b.oth.head)-(a.oth.flat-a.oth.head)).slice(0,12);
-  const sbox = $('#selCards');
-  gain.forEach(it=>{
-    const c = el('div','card');
-    const t = el('div','trip');
-    [['flat','whole frame'],['bbox','mask bbox'],['head','head rule']].forEach(([k,lab],ix)=>{
-      const d = el('div','cell'+(k==='head'?' out':''));
-      const i = el('img'); i.loading='lazy'; i.src=`mp/${it.pid}__${k}.jpg`; i.alt=lab;
-      d.appendChild(i); d.appendChild(el('span','tag',lab)); t.appendChild(d);
-    });
-    c.appendChild(t);
-    const m = el('div','meta');
-    m.appendChild(el('span','pid',it.pid));
-    m.appendChild(el('span',null,`<span class="dim">other person moved</span> ${it.oth.flat}° → ${it.oth.bbox}° → <span class="big">${it.oth.head}°</span>`));
-    c.appendChild(m); sbox.appendChild(c);
+  /* selectivity: where the box changes the most */
+  const g=MP.filter(i=>i.oth.flat!=null&&i.oth.head!=null)
+            .sort((a,b)=>(b.oth.flat-b.oth.head)-(a.oth.flat-a.oth.head)).slice(0,24);
+  const box=$('#selGal');
+  const setSel=()=>{LB=g.map(it=>({
+    imgs:[[`mp/${it.pid}__flat.jpg`,'whole frame',0],[`mp/${it.pid}__bbox.jpg`,'mask bbox',0],
+          [`mp/${it.pid}__head.jpg`,'head rule',1]],
+    meta:`<span class="pid">${it.pid}</span><span>other person moved ${it.oth.flat}° → ${it.oth.bbox}° → <b>${it.oth.head}°</b></span>`
+  }));};
+  g.forEach((it,ix)=>{
+    const t=el('div','t');
+    t.innerHTML=`<img loading="lazy" src="mp/${it.pid}__head.jpg" alt="">`+
+                `<div class="b">${it.oth.flat}° → <b>${it.oth.head}°</b></div>`;
+    t.onclick=()=>{ setSel(); lbShow(ix); };
+    box.appendChild(t);
   });
-  $('#selCount').textContent = `${gain.length} pairs where the box changes the most`;
+  $('#selCount').textContent=`${g.length} pairs where the box changes the most · click a tile`;
 }
 
-/* ---------------- sphere ---------------- */
-async function initSphere(){
-  const d = await jget('sphere.json');
-  if(!d || !d.ids || !d.ids.length) return;
-  $('#sec-sphere').classList.remove('hidden');
-  const sel = $('#sphereSrc');
-  d.ids.forEach((s,i)=>{
-    const t = s.med!=null ? `${s.label}   —   median |yaw error| ${s.med}°` : (s.label||s.id);
-    const o = el('option',null,t); o.value=i; sel.appendChild(o);
-  });
-  const grid = $('#sphereGrid');
-  grid.style.gridTemplateColumns = `repeat(${d.yaws.length}, 1fr)`;
-  let cur = 0, selY = Math.floor(d.yaws.length/2), selP = Math.floor(d.pitches.length/2);
-  const show = ()=>{
-    const s = d.ids[cur];
-    const f = `${d.dir}/${s.id}__y${selY}_p${selP}.jpg`;
-    $('#bigCell').innerHTML = `<img src="${f}" alt="">`;
-    $('#srcCell').innerHTML = `<img style="width:100%;display:block;border:1px solid var(--line);border-radius:12px" src="${d.dir}/${s.id}__src.jpg" alt="input">`;
-    const c = (s.cells && s.cells[selP] && s.cells[selP][selY]) || {};
-    $('#bigMeta').innerHTML =
-      `<span>yaw <b>${d.yaws[selY]}°</b> &nbsp; pitch <b>${d.pitches[selP]}°</b></span>` +
-      (c.ye!=null ? `<span class="dim">measured error ${c.ye}°</span>` : '');
-    $$('.g',grid).forEach(g=>g.classList.toggle('sel',+g.dataset.y===selY && +g.dataset.p===selP));
+/* ---------- strips ---------- */
+async function initStrip(){
+  const d=await jget('strip.json');
+  if(!d||!d.rows) return;
+  const mk=(r,cells)=>{
+    const w=el('div','striprow');
+    w.appendChild(el('div','striphead',`${r.tag||''} · ${r.id}`));
+    const s=el('div','strip');
+    const i=el('div','s inp');
+    i.innerHTML=`<img loading="lazy" src="${d.dir}/${r.id}__src.jpg" alt=""><div class="cap">INPUT</div>`;
+    s.appendChild(i);
+    cells.forEach(c=>{
+      const q=el('div','s');
+      q.innerHTML=`<img loading="lazy" src="${d.dir}/${r.id}__${c.f}.jpg" alt=""><div class="cap">${c.label}</div>`;
+      s.appendChild(q);
+    });
+    w.appendChild(s); return w;
   };
-  const build = ()=>{
-    const s = d.ids[cur]; grid.textContent='';
+  let tag='';
+  const drawDir=()=>{
+    const box=$('#strips'); box.textContent='';
+    const rows=d.rows.filter(r=>!tag||r.tag===tag);
+    rows.forEach(r=>box.appendChild(mk(r,r.cells)));
+    $('#dirCount').textContent=`${rows.length} sources`;
+  };
+  $$('#dirTag button').forEach(b=>b.onclick=()=>{
+    $$('#dirTag button').forEach(x=>x.classList.toggle('on',x===b)); tag=b.dataset.t; drawDir();
+  });
+  drawDir();
+  const bb=$('#backStrips');
+  (d.backs||[]).forEach(r=>bb.appendChild(mk(r,r.cells)));
+  $('#backCount').textContent=`${(d.backs||[]).length} sources`;
+  /* hero art: three strong frames */
+  const h=$('#heroArt');
+  const pick=d.rows.filter(r=>r.tag==='zeroshot').concat(d.rows).slice(0,3);
+  pick.forEach(r=>{
+    const c=r.cells[1]||r.cells[0];
+    h.appendChild(el('div',null,`<img src="${d.dir}/${r.id}__${c.f}.jpg" alt="">`));
+  });
+}
+
+/* ---------- sphere ---------- */
+async function initSphere(){
+  const d=await jget('sphere.json');
+  if(!d||!d.ids||!d.ids.length) return;
+  const sel=$('#sphereSrc');
+  d.ids.forEach((s,i)=>{
+    const t=s.med!=null?`${s.label}   —   median |yaw error| ${s.med}°`:(s.label||s.id);
+    const o=el('option',null,t); o.value=i; sel.appendChild(o);
+  });
+  const grid=$('#sphereGrid'), axr=$('#axRow'), axc=$('#axCol');
+  grid.style.gridTemplateColumns=`repeat(${d.yaws.length},1fr)`;
+  axr.style.gridTemplateColumns=`repeat(${d.yaws.length},1fr)`;
+  axr.innerHTML=d.yaws.map(y=>`<span>${y}</span>`).join('');
+  axc.style.gridTemplateRows=`repeat(${d.pitches.length},1fr)`;
+  axc.innerHTML=d.pitches.map(p=>`<span>${p>0?'+':''}${p}</span>`).join('');
+  let cur=0, sy=d.yaws.indexOf(0)<0?6:d.yaws.indexOf(0), sp=Math.floor(d.pitches.length/2);
+  const show2=()=>{
+    const s=d.ids[cur];
+    $('#bigCell').innerHTML=`<img src="${d.dir}/${s.id}__y${sy}_p${sp}.jpg" alt="">`;
+    $('#srcCell').innerHTML=`<img src="${d.dir}/${s.id}__src.jpg" alt="input">`;
+    const c=(s.cells&&s.cells[sp]&&s.cells[sp][sy])||{};
+    $('#bigMeta').innerHTML=`<span>yaw <b>${d.yaws[sy]}°</b></span><span>pitch <b>${d.pitches[sp]}°</b></span>`+
+      (c.ye!=null?`<span>measured error ${c.ye}°</span>`:'<span>head not detected</span>');
+    $$('.g',grid).forEach(g=>g.classList.toggle('sel',+g.dataset.y===sy&&+g.dataset.p===sp));
+  };
+  const build=()=>{
+    const s=d.ids[cur]; grid.textContent='';
     d.pitches.forEach((p,pi)=>d.yaws.forEach((y,yi)=>{
-      const g = el('div','g'); g.dataset.y=yi; g.dataset.p=pi;
-      const i = el('img'); i.loading='lazy'; i.src=`${d.dir}/${s.id}__y${yi}_p${pi}_t.jpg`; i.alt='';
-      g.appendChild(i);
-      g.onclick = ()=>{ selY=yi; selP=pi; show(); };
+      const g=el('div','g'); g.dataset.y=yi; g.dataset.p=pi;
+      g.innerHTML=`<img loading="lazy" src="${d.dir}/${s.id}__y${yi}_p${pi}_t.jpg" alt="">`;
+      g.onclick=()=>{sy=yi;sp=pi;show2();};
       grid.appendChild(g);
     }));
-    show();
+    show2();
   };
-  sel.onchange = ()=>{ cur = +sel.value; build(); };
-  $('#sphereCount').textContent = `${d.yaws.length} yaw × ${d.pitches.length} pitch = ${d.yaws.length*d.pitches.length} generations, every cell shown`;
+  sel.onchange=()=>{cur=+sel.value;build();};
+  $('#sphereCount').textContent=`${d.yaws.length*d.pitches.length} generations, every cell shown`;
   build();
 }
 
-/* ---------------- strips ---------------- */
-async function initStrip(){
-  const d = await jget('strip.json');
-  if(!d || !d.rows || !d.rows.length) return;
-  const vis = d.rows, hid = d.backs || [];
-  if(vis.length) $('#sec-strip').classList.remove('hidden');
-  if(hid.length) $('#sec-imag').classList.remove('hidden');
-  const put = (rows, box)=>rows.forEach(r=>{
-    const s = el('div','strip');
-    const inp = el('div','s inp');
-    inp.innerHTML = `<img loading="lazy" src="${d.dir}/${r.id}__src.jpg" alt=""><div class="cap">INPUT</div>`;
-    s.appendChild(inp);
-    r.cells.forEach(c=>{
-      const q = el('div','s');
-      q.innerHTML = `<img loading="lazy" src="${d.dir}/${r.id}__${c.f}.jpg" alt=""><div class="cap">${c.label}</div>`;
-      s.appendChild(q);
+/* ---------- overview ---------- */
+async function initOver(){
+  const st=await jget('stats.json');
+  if(st){
+    const b=$('#stats');
+    st.forEach(s=>b.appendChild(el('div','stat',
+      `<div class="v${s.good?' g':''}">${s.v}</div><div class="k">${s.k}</div>`)));
+  }
+  const links=await jget('links.json');
+  if(links){
+    const b=$('#links');
+    links.forEach(l=>{
+      const a=el('a','lk'); a.href=l.href;
+      if(/^https?:/.test(l.href)){a.target='_blank';a.rel='noopener';}
+      a.innerHTML=`<div class="k">${l.k}</div><div class="v">${l.v}</div><div class="d">${l.d}</div>`;
+      b.appendChild(a);
     });
-    box.appendChild(s);
-  });
-  put(vis, $('#strips'));
-  put(hid, $('#imagStrips'));
+    if(!links.some(l=>l.href.endsWith('.pdf'))) $('#navPdf').classList.add('hidden');
+  }
+  const m=await jget('meta.json');
+  $('#foot-src').textContent=m&&m.foot?m.foot:'';
 }
 
-/* ---------------- links ---------------- */
-async function initLinks(){
-  const extra = await jget('links.json');
-  const base = [
-    {k:'Technical report', v:'GazeCtrl — full report (PDF)', href:'GazeCtrl_report.pdf',
-     d:'Method, data engine, evaluation protocol, and every defect found along the way.'},
-    {k:'Code', v:'GazeCtrl_training-based', href:'https://github.com/VicsonPeng/GazeCtrl_training-based',
-     d:'Training, evaluation, the data engine, and the box rule.'},
-    {k:'Weights', v:'gaze-controlnet-qwen-image-edit', href:'https://huggingface.co/baki0115/gaze-controlnet-qwen-image-edit',
-     d:'Trained ControlNet checkpoints.'},
-    {k:'Labels', v:'GazeCtrl_dataset', href:'https://huggingface.co/datasets/baki0115/GazeCtrl_dataset',
-     d:'The human-curated gaze labels, head and eye boxes, and the rejection lists.'},
-    {k:'Code', v:'GazeCtrl_train_free', href:'https://github.com/VicsonPeng/GazeCtrl_train_free',
-     d:'The training-free half: a frozen editor steered with a depth-conditioned visual marker.'}
-  ];
-  const box = $('#links');
-  (extra && extra.length ? extra : base).forEach(l=>{
-    const a = el('a','lk'); a.href = l.href;
-    if(/^https?:/.test(l.href)){ a.target='_blank'; a.rel='noopener'; }
-    a.innerHTML = `<div class="k">${l.k}</div><div class="v">${l.v}</div><div class="d">${l.d}</div>`;
-    box.appendChild(a);
-  });
-}
-
-async function initFoot(){
-  const m = await jget('meta.json');
-  $('#foot-src').textContent = m && m.foot ? m.foot : '';
-}
-
-initMP(); initSphere(); initStrip(); initLinks(); initFoot();
+(async()=>{
+  await Promise.all([initOver(), initStrip(), initSphere(), initMP()]);
+  show(location.hash.slice(1)||'over');
+})();
 </script>
 </body>
 </html>
