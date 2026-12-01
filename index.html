@@ -112,6 +112,15 @@ select{background:var(--surf);border:1px solid var(--line);color:var(--ink);font
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .s.inp{outline:2px solid var(--warn)}
 .strip .s.inp .cap{color:var(--warn)}
+.strip .s.out{outline:2px solid var(--accent)}
+.strip .s.out .cap{color:var(--accent)}
+.strip .s.gt{outline:2px solid var(--good)}
+.strip .s.gt .cap{color:var(--good)}
+.cmprow{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:15px}
+.cmprow .strip .s{width:178px;cursor:zoom-in}
+.cmprow .striphead{font-size:12.5px;color:var(--ink2)}
+.cmprow .striphead b{color:var(--good)}
+.cmprow .striphead .bad{color:var(--warn)}
 
 /* ---------- dense gallery ---------- */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}
@@ -308,8 +317,25 @@ footer p{max-width:94ch;margin:5px 0}
   (better on 122 of 165 pairs, sign test p = 5.9 × 10⁻¹⁰); the head rule takes it to 8.8°
   (103 of 162, p = 6.8 × 10⁻⁴). <strong>The target's own control is statistically
   unchanged</strong> (p = 0.59).</p>
-  <div class="bar"><span class="count" id="selCount"></span></div>
-  <div class="gal" id="selGal"></div>
+  <p class="sub">Every row below is one pair: the <strong>input photograph</strong>, the same
+  request under all three condition settings, and the <strong>real photograph</strong> in
+  which that person is actually facing the requested direction. Read left to right and the
+  bystander stops copying the turn.</p>
+  <div class="note">The default view is the <b>56 of 83</b> pairs where the target&rsquo;s own
+  error fell <em>and</em> the other person stayed under 30&deg;. The remaining 27 are one
+  click away under <b>every pair</b>: in 21 of them the target ended further from the request
+  than doing nothing would have been, and in 14 of those 21 it had started within 30&deg; of
+  the requested direction already &mdash; there was nothing to turn. The aggregate numbers in
+  the table above are over all 166 benchmark pairs, not over this selection.</div>
+  <div class="bar">
+    <div class="seg" id="selWhich">
+      <button data-w="win" class="on">clearest successes</button>
+      <button data-w="top">where the box changes most</button>
+      <button data-w="all">every pair</button>
+    </div>
+    <span class="count" id="selCount"></span>
+  </div>
+  <div id="selRows"></div>
 </div>
 
 </main>
@@ -353,6 +379,7 @@ function lbShow(i){
   if(!LB.length) return;
   LBi=(i+LB.length)%LB.length;
   const it=LB[LBi];
+  $('#lbGrid').style.gridTemplateColumns='repeat('+Math.min(it.imgs.length,5)+',1fr)';
   $('#lbGrid').innerHTML = it.imgs.map(([src,cap,o])=>
     `<figure class="${o?'o':''}"><img src="${src}" alt="${cap}"><figcaption>${cap}</figcaption></figure>`).join('');
   $('#lbMeta').innerHTML = it.meta;
@@ -407,23 +434,63 @@ async function initMP(){
   });
   sel.onchange=draw; draw();
 
-  /* selectivity: where the box changes the most */
-  const g=MP.filter(i=>i.oth.flat!=null&&i.oth.head!=null)
-            .sort((a,b)=>(b.oth.flat-b.oth.head)-(a.oth.flat-a.oth.head)).slice(0,24);
-  const box=$('#selGal');
-  const setSel=()=>{LB=g.map(it=>({
-    imgs:[[`mp/${it.pid}__flat.jpg`,'whole frame',0],[`mp/${it.pid}__bbox.jpg`,'mask bbox',0],
-          [`mp/${it.pid}__head.jpg`,'head rule',1]],
-    meta:`<span class="pid">${it.pid}</span><span>other person moved ${it.oth.flat}° → ${it.oth.bbox}° → <b>${it.oth.head}°</b></span>`
-  }));};
-  g.forEach((it,ix)=>{
-    const t=el('div','t');
-    t.innerHTML=`<img loading="lazy" src="mp/${it.pid}__head.jpg" alt="">`+
-                `<div class="b">${it.oth.flat}° → <b>${it.oth.head}°</b></div>`;
-    t.onclick=()=>{ setSel(); lbShow(ix); };
-    box.appendChild(t);
+  /* ---- two people: input, all three conditions, and the real photograph ---- */
+  const usable=MP.filter(i=>i.oth.flat!=null&&i.oth.bbox!=null&&i.oth.head!=null);
+  const byDelta=[...usable].sort((a,b)=>(b.oth.flat-b.oth.head)-(a.oth.flat-a.oth.head));
+  /* the target's own error actually fell, and the other person held */
+  const byWin=usable.filter(i=>i.err<i.base&&i.oth.head<30).sort((a,b)=>a.err-b.err);
+  let which='win';
+  const CELLS=it=>[
+    ['mp/'+it.pid+'__src.jpg',  'input photograph',    'inp'],
+    ['mp/'+it.pid+'__flat.jpg', 'whole-frame fill',    ''   ],
+    ['mp/'+it.pid+'__bbox.jpg', 'mask bbox',           ''   ],
+    ['mp/'+it.pid+'__head.jpg', 'head-rule box',       'out'],
+    ['mp/'+it.pid+'__gt.jpg',   'the real photograph', 'gt' ]
+  ];
+  const setSel=list=>{ LB=list.map(it=>({
+    imgs:CELLS(it).map(c=>[c[0],c[1],c[2]==='out'?1:0]),
+    meta:'<span class="pid">'+it.pid+'</span>'+
+         '<span>asked <span class="mono">('+it.gz.join(', ')+')</span></span>'+
+         '<span>target: do nothing '+it.base+'\u00b0 \u2192 <b>'+it.err+'\u00b0</b></span>'+
+         '<span>other person moved '+it.oth.flat+'\u00b0 \u2192 '+it.oth.bbox+
+         '\u00b0 \u2192 <b>'+it.oth.head+'\u00b0</b></span>'
+  })); };
+  const drawSel=()=>{
+    const list = which==='win' ? byWin
+               : which==='top' ? byDelta.slice(0,24) : byDelta;
+    const box=$('#selRows'); box.textContent='';
+    setSel(list);
+    list.forEach((it,ix)=>{
+      const row=el('div','striprow cmprow');
+      const h=el('div','striphead');
+      h.innerHTML=it.pid+' &nbsp;\u00b7&nbsp; target '+it.base+'\u00b0 \u2192 <b>'+it.err+
+                  '\u00b0</b> &nbsp;\u00b7&nbsp; other person <span class="bad">'+
+                  it.oth.flat+'\u00b0</span> \u2192 '+it.oth.bbox+'\u00b0 \u2192 <b>'+
+                  it.oth.head+'\u00b0</b>';
+      const st=el('div','strip');
+      CELLS(it).forEach(c=>{
+        const d=el('div','s'+(c[2]?' '+c[2]:''));
+        d.innerHTML='<img loading="lazy" src="'+c[0]+'" alt="'+c[1]+'">'+
+                    '<div class="cap">'+c[1]+'</div>';
+        d.onclick=()=>{ setSel(list); lbShow(ix); };
+        st.appendChild(d);
+      });
+      row.appendChild(h); row.appendChild(st); box.appendChild(row);
+    });
+    $('#selCount').textContent =
+        which==='win' ? byWin.length+' of '+usable.length+
+          ' pairs where the target\u2019s error fell and the other person held under 30\u00b0'+
+          ' \u00b7 best first \u00b7 click any frame'
+      : which==='top' ? 'the 24 of '+usable.length+
+          ' pairs where the box changes most \u00b7 click any frame'
+      : 'all '+usable.length+' pairs, largest change in the other person first'+
+          ' \u00b7 click any frame';
+  };
+  $$('#selWhich button').forEach(b=>b.onclick=()=>{
+    $$('#selWhich button').forEach(x=>x.classList.toggle('on',x===b));
+    which=b.dataset.w; drawSel();
   });
-  $('#selCount').textContent=`${g.length} pairs where the box changes the most · click a tile`;
+  drawSel();
 }
 
 /* ---------- strips ---------- */
