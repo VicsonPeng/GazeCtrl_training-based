@@ -177,7 +177,7 @@ footer p{max-width:94ch;margin:5px 0}
     <button data-p="exp">Explore the sphere</button>
     <button data-p="dir">Directions</button>
     <button data-p="back">Never photographed</button>
-    <button data-p="real">Real photographs</button>
+    <button data-p="real">In-the-wild scenes</button>
     <button data-p="multi">Two people</button>
   </div>
   <div class="navcta">
@@ -274,14 +274,22 @@ footer p{max-width:94ch;margin:5px 0}
 
 <!-- ============ REAL PHOTOGRAPHS ============ -->
 <div class="panel" id="p-real">
-  <h2>Real photographs — and the real answer</h2>
-  <p class="sub">Not generated sources. Each is a <strong>real photograph with a
-  human-annotated gaze label</strong>, and the benchmark also holds the photograph in which
-  that person really is facing the requested direction. Click any tile to see the input, our
-  output and the truth side by side.</p>
+  <h2>In-the-wild scenes, with a labelled reference view</h2>
+  <p class="sub">A benchmark built from <strong>50 Pexels photographs</strong> that are not
+  COCO, SHHQ or WIDER FACE, and that this model never trained on. For each scene the other
+  views are <strong>edits of that photograph</strong>, produced by a frozen external model
+  (Gemini <span class="mono">gemini-3-pro-image-preview</span>) through this project's
+  training-free pipeline and then <strong>reviewed one by one by a person</strong>, who moved
+  the gaze label by hand wherever the result looked somewhere other than what was asked.
+  Every view carries a human-annotated 3D direction and a person mask. Click any tile to see
+  the input, our output and the reference view side by side.</p>
+  <div class="note"><b>These reference views are edited images, not photographs.</b> One view
+  per scene is the original photograph; 266 of the benchmark's 316 views are edits. They are
+  a labelled reference for what the requested direction looks like on that person &mdash; not
+  photographic ground truth, and not an independent capture.</div>
   <div class="note">Every pair here was <b>judged by a human</b> as: the target turned, and the
   other person in the frame stayed put. The pairs where that did not happen, and the full error
-  distribution, are in the technical report — this page shows
+  distribution, are in the technical report &mdash; this page shows
   what the method does when it works.</div>
   <div class="bar">
     <div class="seg" id="mpCond">
@@ -317,10 +325,15 @@ footer p{max-width:94ch;margin:5px 0}
   (better on 122 of 165 pairs, sign test p = 5.9 × 10⁻¹⁰); the head rule takes it to 8.8°
   (103 of 162, p = 6.8 × 10⁻⁴). <strong>The target's own control is statistically
   unchanged</strong> (p = 0.59).</p>
-  <p class="sub">Every row below is one pair: the <strong>input photograph</strong>, the same
-  request under all three condition settings, and the <strong>real photograph</strong> in
-  which that person is actually facing the requested direction. Read left to right and the
-  bystander stops copying the turn.</p>
+  <p class="sub">Every row below is one pair: the <strong>input view</strong>, the same
+  request under all three condition settings, and the <strong>reference view</strong> carrying
+  the direction that was asked for. Read left to right and the bystander stops copying the
+  turn.</p>
+  <div class="note"><b>The input and the reference are usually edited images, not
+  photographs.</b> Each scene starts from one Pexels photograph and its other views are
+  Gemini edits made by this project's training-free pipeline and reviewed by hand. Of these
+  83 pairs, 16 have the photograph as the input, 7 have it as the reference, and <b>60 have
+  neither</b>. Each cell below says which it is.</div>
   <div class="note">The default view is the <b>56 of 83</b> pairs where the target&rsquo;s own
   error fell <em>and</em> the other person stayed under 30&deg;. The remaining 27 are one
   click away under <b>every pair</b>: in 21 of them the target ended further from the request
@@ -396,7 +409,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight') lbShow(LBi+1);
 });
 
-/* ---------- real photographs + selectivity ---------- */
+/* ---------- in-the-wild benchmark + selectivity ---------- */
 let MP=null;
 async function initMP(){
   MP = await jget('mp.json');
@@ -421,8 +434,9 @@ async function initMP(){
   };
   const LBsetReal=(list,c)=>{
     LB=list.map(it=>({
-      imgs:[[`mp/${it.pid}__src.jpg`,'input',0],[`mp/${it.pid}__${c}.jpg`,'our output',1],
-            [`mp/${it.pid}__gt.jpg`,'the real photograph',0]],
+      imgs:[[`mp/${it.pid}__src.jpg`,it.a==='orig'?'input \u00b7 photograph':'input \u00b7 edited view',0],
+            [`mp/${it.pid}__${c}.jpg`,'our output',1],
+            [`mp/${it.pid}__gt.jpg`,it.b==='orig'?'reference \u00b7 photograph':'reference \u00b7 edited view',0]],
       meta:`<span class="pid">${it.pid}</span>`+
            `<span>asked <span class="mono">(${it.gz.join(', ')})</span></span>`+
            `<span>do nothing ${it.base}° → <b>${it.err}°</b></span>`+
@@ -434,18 +448,19 @@ async function initMP(){
   });
   sel.onchange=draw; draw();
 
-  /* ---- two people: input, all three conditions, and the real photograph ---- */
+  /* ---- two people: input, all three conditions, and the reference view ---- */
   const usable=MP.filter(i=>i.oth.flat!=null&&i.oth.bbox!=null&&i.oth.head!=null);
   const byDelta=[...usable].sort((a,b)=>(b.oth.flat-b.oth.head)-(a.oth.flat-a.oth.head));
   /* the target's own error actually fell, and the other person held */
   const byWin=usable.filter(i=>i.err<i.base&&i.oth.head<30).sort((a,b)=>a.err-b.err);
   let which='win';
+  const KIND=v=>v==='orig'?'photograph':'edited view';
   const CELLS=it=>[
-    ['mp/'+it.pid+'__src.jpg',  'input photograph',    'inp'],
-    ['mp/'+it.pid+'__flat.jpg', 'whole-frame fill',    ''   ],
-    ['mp/'+it.pid+'__bbox.jpg', 'mask bbox',           ''   ],
-    ['mp/'+it.pid+'__head.jpg', 'head-rule box',       'out'],
-    ['mp/'+it.pid+'__gt.jpg',   'the real photograph', 'gt' ]
+    ['mp/'+it.pid+'__src.jpg',  'input \u00b7 '+KIND(it.a),     'inp'],
+    ['mp/'+it.pid+'__flat.jpg', 'whole-frame fill',          ''   ],
+    ['mp/'+it.pid+'__bbox.jpg', 'mask bbox',                 ''   ],
+    ['mp/'+it.pid+'__head.jpg', 'head-rule box',             'out'],
+    ['mp/'+it.pid+'__gt.jpg',   'reference \u00b7 '+KIND(it.b), 'gt' ]
   ];
   const setSel=list=>{ LB=list.map(it=>({
     imgs:CELLS(it).map(c=>[c[0],c[1],c[2]==='out'?1:0]),
